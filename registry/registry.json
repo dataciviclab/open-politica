@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repo": "open-politica",
   "source_repo": "dataciviclab/open-politica",
-  "updated_at": "2026-11-26",
+  "updated_at": "2026-12-03",
   "gcs": {
     "clean": "year",
     "prefix": "open-politica/"
@@ -28,7 +28,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 68854
+        "2026": 68876
       },
       "columns": [
         {
@@ -157,7 +157,7 @@
         "atti__mart_dl_anno"
       ],
       "last_run": {
-        "at": "2026-11-26T10:34:06.774245+00:00",
+        "at": "2026-12-03T11:39:35.825941+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -1642,7 +1642,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 6761
+        "2026": 6762
       },
       "columns": [
         {
@@ -1733,7 +1733,7 @@
         "persone__mart_profilo"
       ],
       "last_run": {
-        "at": "2026-11-26T10:34:41.062848+00:00",
+        "at": "2026-12-03T11:39:46.177896+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -2120,7 +2120,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 7781
+        "2026": 7783
       },
       "columns": [
         {
@@ -2222,7 +2222,7 @@
         "senato_corpus_parlamento__mart_intensita_emendativa"
       ],
       "last_run": {
-        "at": "2026-11-26T10:35:28.508737+00:00",
+        "at": "2026-12-03T11:40:20.863246+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
