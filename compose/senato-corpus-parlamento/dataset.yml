@@ -14,15 +14,11 @@ dataset:
     start_year: 2022
     end_year: 2026
 
+# Compose senza RAW: `senato_corpus` è un support esterno (33,6 MB). Prima
+# veniva scaricato due volte per run: una come raw (mai letto dal CLEAN) e una
+# come support.
 raw:
-  output_policy: "overwrite"
-  sources:
-    - name: "senato_corpus"
-      type: "http_file"
-      args:
-        url: "https://storage.googleapis.com/dataciviclab-clean/senato-akn/senato_corpus/2026/senato_corpus_2026_clean.parquet"
-        filename: "senato_corpus.parquet"
-      primary: true
+  enabled: false
 
 support:
   - type: external
