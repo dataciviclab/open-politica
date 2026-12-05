@@ -56,17 +56,24 @@ run-heavy:
 	fi
 
 # --- Batch selettivo (PR post-merge: solo dataset cambiati) -----------
+# STRICT=1 (dispatch): una selezione che contiene dataset HEAVY è un errore,
+# non un no-op: quei dataset hanno la corsia `pipeline-heavy`.
+STRICT ?= 0
 
 .PHONY: run-batch
 run-batch:
 	@if [ -s batch.txt ]; then \
-		: > /tmp/batch.filtered.txt; \
+		: > /tmp/batch.filtered.txt; heavy=""; \
 		while IFS= read -r f; do \
 			case " $(HEAVY) " in \
-				*" $$f "*) ;; \
+				*" $$f "*) heavy="$$heavy $$f" ;; \
 				*) echo "$$f" >> /tmp/batch.filtered.txt ;; \
 			esac; \
 		done < batch.txt; \
+		if [ -n "$$heavy" ] && [ "$(STRICT)" = "1" ]; then \
+			echo "::error title=selezione heavy::la selezione contiene dataset HEAVY ($$heavy): usa la pipeline heavy"; \
+			exit 1; \
+		fi; \
 		if [ -s /tmp/batch.filtered.txt ]; then \
 			$(TOOLKIT) run --batch /tmp/batch.filtered.txt; \
 		else \
