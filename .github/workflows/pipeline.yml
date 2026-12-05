@@ -34,9 +34,12 @@ jobs:
     uses: dataciviclab/.github/.github/workflows/pipeline-reusable.yml@main
     with:
       repo-slug: "open-politica"
-      run-command: >-
-        ${{ inputs.datasets == '' && 'make run-all' || format('for d in $(echo "{0}" | tr "," " "); do toolkit run --config "$d"; done', inputs.datasets) }}
-      run-batch-command: "make run-batch"
+      run-command: "make run-all"
+      # Su dispatch una selezione che contiene dataset HEAVY è un errore
+      # (STRICT=1), non un no-op verde: quei dataset girano su pipeline-heavy.
+      run-batch-command: ${{ github.event_name == 'workflow_dispatch' && 'make run-batch STRICT=1' || 'make run-batch' }}
+      # Dispatch selettivo gestito dal reusable (ADR-002).
+      datasets: ${{ inputs.datasets }}
       detect-paths: "datasets compose"
       extra-env: TOOLKIT_ALLOW_SCRIPT_SOURCE=1
       # sync-pattern omesso → default 'flat': rispecchia out/data/{clean,mart} e
