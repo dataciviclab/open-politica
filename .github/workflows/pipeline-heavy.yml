@@ -52,8 +52,12 @@ jobs:
       repo-slug: "open-politica"
       runs-on: "ubuntu-latest"
       clean: "true"
-      run-command: >-
-        ${{ inputs.datasets == '' && 'make run-heavy' || format('for d in $(echo "{0}" | tr "," " "); do toolkit run --config "$d"; done', inputs.datasets) }}
+      # Dispatch selettivo gestito dal reusable (ADR-002): il batch contiene la
+      # selezione; lo schedule resta su make run-heavy (tutti i pesanti).
+      run-command: "make run-heavy"
+      detect-paths: "datasets/camera-voti datasets/senato-votazioni datasets/camera-iter"
+      run-batch-command: "toolkit run --batch batch.txt"
+      datasets: ${{ inputs.datasets }}
       # Baseline incrementale: ripristinata prima del run, salvata nel post-step
       # (anche se il run fallisce). Sostituisce il disco persistente della VM.
       cache-paths: |
