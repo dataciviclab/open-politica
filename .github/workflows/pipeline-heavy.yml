@@ -55,7 +55,7 @@ jobs:
       # Dispatch selettivo gestito dal reusable (ADR-002): il batch contiene la
       # selezione; lo schedule resta su make run-heavy (tutti i pesanti).
       run-command: "make run-heavy"
-      detect-paths: "datasets"
+      detect-paths: "datasets/camera-voti datasets/senato-votazioni datasets/camera-iter"
       run-batch-command: "toolkit run --batch batch.txt"
       datasets: ${{ inputs.datasets }}
       # Baseline incrementale: ripristinata prima del run, salvata nel post-step
