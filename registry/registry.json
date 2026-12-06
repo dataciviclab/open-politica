@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repo": "open-politica",
   "source_repo": "dataciviclab/open-politica",
-  "updated_at": "2026-12-03",
+  "updated_at": "2026-12-06",
   "gcs": {
     "clean": "year",
     "prefix": "open-politica/"
@@ -835,7 +835,7 @@
         "camera_iter__mart_commissioni"
       ],
       "last_run": {
-        "at": "2026-12-03T11:43:43.170217+00:00",
+        "at": "2026-12-06T15:28:04.362724+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -1467,7 +1467,7 @@
         "camera_voti__mart_voto_deputato"
       ],
       "last_run": {
-        "at": "2026-12-03T11:42:34.740208+00:00",
+        "at": "2026-12-06T15:27:06.837689+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -3058,7 +3058,7 @@
         "senato_votazioni__mart_voto_senatore"
       ],
       "last_run": {
-        "at": "2026-12-03T11:43:06.351311+00:00",
+        "at": "2026-12-06T15:27:31.958100+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
