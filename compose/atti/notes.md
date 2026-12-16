@@ -41,14 +41,20 @@ Con `atti` la chiave e il tipo vivono in un posto solo.
   in `data_presentazione`: per un DL di dicembre il DDL di conversione può
   essere presentato a gennaio). 933 atti → 894 DL distinti: un DL può avere
   due iter (Camera + Senato).
+- **`proponente` / `gu_pubblicazione`**: campi additivi. `proponente` è il
+  primo firmatario Camera (`primo_firmatario`) o `descr_iniziativa` Senato;
+  `gu_pubblicazione` è disponibile solo sul ramo Camera (dalle leggi). Servono
+  a `compose/iter-costituzionale` e legal-graph senza rileggere i clean.
 
 ## Mart
 
 | Tabella | Grain | Cosa aggiunge |
 |---|---|---|
-| `mart_atti` | atto (ramo+legislatura+numero) | la dimensione |
+| `mart_atti` | atto (ramo+legislatura+numero) | la dimensione (incl. `proponente`, `gu_pubblicazione`) |
 | `mart_dl` | (dl_numero, dl_anno) | esito conversione, tempi, atto rappresentativo |
 | `mart_dl_anno` | anno | sintesi DL (stesso schema del vecchio `decreti_legge/mart_sintesi`) |
+| `mart_fasi_ddl` | (legislatura, fase, id_ddl) | fase DDL → atto Senato (`senato:{id_ddl}`), per il bridge emendamenti; fase normalizzata maiuscola, suffissi `-BIS`/`/I` inclusi |
+| `mart_leggi_costituzionali` | legge Camera (`legge_camera`) | 49 leggi costituzionali su 3.181 `camera_leggi`, per il bridge DDL → revisioni |
 
 `mart_dl` sostituisce `compose/decreti-legge` (stessa semantica, un solo
 punto di verità). L'esito usa un

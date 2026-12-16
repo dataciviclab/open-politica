@@ -27,7 +27,10 @@ support:
     years: [19]
   - type: external
     name: senato_corpus
-    uri: "https://storage.googleapis.com/dataciviclab-clean/senato-akn/senato_corpus/{year}/senato_corpus_{year}_clean.parquet"
+    repo: senato-akn
+    slug: senato_corpus
+    layer: mart
+    table: mart_documenti
     years: [2026]
   - type: external
     name: senato_emendamenti

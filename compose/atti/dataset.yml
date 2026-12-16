@@ -77,6 +77,8 @@ clean:
     - data_dl_fonte
     - n_fasi
     - source
+    - proponente
+    - gu_pubblicazione
   validate:
     not_null: [atto_id, ramo, legislatura, numero_atto, id_ddl, tipo, titolo, data]
     primary_key: [atto_id]
@@ -93,14 +95,24 @@ mart:
       sql: "sql/mart_dl.sql"
     - name: "mart_dl_anno"
       sql: "sql/mart_dl_anno.sql"
+    # fase DDL → atto Senato, chiave minima per il bridge di legal-graph
+    - name: "mart_fasi_ddl"
+      sql: "sql/mart_fasi_ddl.sql"
+    # leggi costituzionali Camera (slim): bridge DDL→revisioni senza clean
+    - name: "mart_leggi_costituzionali"
+      sql: "sql/mart_leggi_costituzionali.sql"
   required_tables:
     - "mart_atti"
     - "mart_dl"
     - "mart_dl_anno"
+    - "mart_fasi_ddl"
+    - "mart_leggi_costituzionali"
   validate:
     table_rules:
       mart_atti:
-        required_columns: [atto_id, ramo, legislatura, tipo, numero_legge, urn_normattiva]
+        required_columns:
+          [atto_id, ramo, legislatura, tipo, numero_legge, urn_normattiva,
+           proponente, gu_pubblicazione]
         primary_key: [atto_id]
         min_rows: 65000
       mart_dl:
@@ -112,6 +124,18 @@ mart:
         required_columns: [anno, n_dl, n_convertiti, n_decaduti, n_restituiti]
         primary_key: [anno]
         min_rows: 10
+      mart_fasi_ddl:
+        required_columns: [legislatura, fase, id_ddl, atto_id]
+        primary_key: [legislatura, fase, id_ddl]
+        not_null: [legislatura, fase, id_ddl, atto_id]
+        min_rows: 100
+      mart_leggi_costituzionali:
+        required_columns:
+          [legge_camera, id_legge, titolo, tipo, legislatura, urn_normattiva,
+           ddl_numero, legge_key_full, legge_key_year]
+        primary_key: [legge_camera]
+        not_null: [legge_camera, id_legge]
+        min_rows: 40
 
 validation:
   fail_on_error: true

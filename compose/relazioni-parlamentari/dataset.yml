@@ -1,0 +1,76 @@
+# Relazioni parlamentari — contratto canonico per legal-graph
+#
+# Compose mart-only: legge i clean delle relazioni (firmatari, relatori,
+# votazioni) e risponde con UNA riga per (relation, source_id, target_id),
+# con identificativi già canonici:
+#   senatore:{senatore_id} · deputato:{persona_id}
+#   senato:{id_ddl} · camera:{legislatura}:{id_ddl}
+#   votazione:{votazione_id}
+# Nessun parsing di URL/URI o split di chiavi a valle: il posto giusto è qui.
+root: "../../out"
+schema_version: 1
+
+dataset:
+  name: "relazioni_parlamentari"
+  source_id: "dataciviclab_composite"
+  tags: [politica, parlamento, relazioni, firmatari, relatori, voti, compose]
+  category: politica
+  description: >
+    Relazioni parlamentari canoniche per il grafo: firmatario/relatore
+    Camera e Senato, vota Senato; più i nodi votazione (mart_votazioni_senato).
+    Chiavi già namespaced (`senatore:*`, `deputato:*`, `senato:*`,
+    `camera:{leg}:{id}`, `votazione:*`) e una riga per terna.
+  years: [2026]
+  time_coverage:
+    start_year: 1996
+    end_year: 2026
+
+support:
+  - type: external
+    name: senato_relatori
+    uri: "https://storage.googleapis.com/dataciviclab-clean/open-politica/senato_relatori/{year}/senato_relatori_{year}_clean.parquet"
+    years: [2026]
+  - type: external
+    name: senato_firmatari
+    uri: "https://storage.googleapis.com/dataciviclab-clean/open-politica/senato_firmatari/{year}/senato_firmatari_{year}_clean.parquet"
+    years: [13, 14, 15, 16, 17, 18, 19]
+  - type: external
+    name: camera_firmatari
+    uri: "https://storage.googleapis.com/dataciviclab-clean/open-politica/camera_firmatari/{year}/camera_firmatari_{year}_clean.parquet"
+    years: [13, 14, 15, 16, 17, 18, 19]
+  - type: external
+    name: camera_relatori
+    uri: "https://storage.googleapis.com/dataciviclab-clean/open-politica/camera_relatori/{year}/camera_relatori_{year}_clean.parquet"
+    years: [16, 17, 18, 19]
+  - type: external
+    name: senato_votazioni_oggetto
+    uri: "https://storage.googleapis.com/dataciviclab-clean/open-politica/senato_votazioni_oggetto/{year}/senato_votazioni_oggetto_{year}_clean.parquet"
+    years: [2026]
+
+mart:
+  tables:
+    - name: "mart_relazioni_parlamentari"
+      sql: "sql/mart_relazioni_parlamentari.sql"
+    - name: "mart_votazioni_senato"
+      sql: "sql/mart_votazioni_senato.sql"
+  required_tables:
+    - "mart_relazioni_parlamentari"
+    - "mart_votazioni_senato"
+  validate:
+    table_rules:
+      mart_relazioni_parlamentari:
+        required_columns:
+          [relation, source_id, target_id, weight, evidence, source_year,
+           target_year, legislatura]
+        primary_key: [relation, source_id, target_id]
+        not_null: [relation, source_id, target_id, weight]
+        min_rows: 1000
+      mart_votazioni_senato:
+        required_columns:
+          [votazione_id, votazione_uri, esito, tipo_votazione, legislatura]
+        primary_key: [votazione_id]
+        not_null: [votazione_id]
+        min_rows: 100
+
+validation:
+  fail_on_error: true

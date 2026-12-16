@@ -55,8 +55,11 @@ def test_atti_mart_dichiarato_con_pk():
     cfg = _load_yml(ATTI_YML)
     tables = [t["name"] for t in cfg["mart"]["tables"]]
     assert "mart_atti" in tables
+    assert "mart_leggi_costituzionali" in tables
     rules = cfg["mart"]["validate"]["table_rules"]["mart_atti"]
     assert rules["primary_key"] == ["atto_id"]
+    leggi_rules = cfg["mart"]["validate"]["table_rules"]["mart_leggi_costituzionali"]
+    assert leggi_rules["primary_key"] == ["legge_camera"]
 
 
 def test_atti_chiave_camera_include_legislatura():
