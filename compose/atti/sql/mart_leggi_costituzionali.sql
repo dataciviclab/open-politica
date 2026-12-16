@@ -1,7 +1,7 @@
 -- mart_leggi_costituzionali.sql — leggi costituzionali Camera (contratto slim)
 --
 -- Sostituisce, per il bridge DDL→revisioni costituzionali, la lettura delle 7
--- partizioni clean di `camera_leggi` (~3.164 leggi, di cui 49 costituzionali).
+-- partizioni clean di `camera_leggi` (3.181 leggi, di cui 49 costituzionali).
 -- Una riga per `legge_camera` (PK), con le chiavi URN/data e il collegamento
 -- DDL Camera (`ddl_numero` qualificato per legislatura) già esposti.
 

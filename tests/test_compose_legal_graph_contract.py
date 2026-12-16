@@ -42,6 +42,11 @@ def test_config_atti_dichiara_mart_fasi():
     cfg = _yml(ATTI_YML)
     tables = [t["name"] for t in cfg["mart"]["tables"]]
     assert "mart_fasi_ddl" in tables
+    assert "mart_leggi_costituzionali" in tables
+    assert {
+        "mart_atti", "mart_dl", "mart_dl_anno", "mart_fasi_ddl",
+        "mart_leggi_costituzionali",
+    } <= set(cfg["mart"]["required_tables"])
     rules = cfg["mart"]["validate"]["table_rules"]["mart_fasi_ddl"]
     assert rules["primary_key"] == ["legislatura", "fase", "id_ddl"]
 
@@ -70,7 +75,6 @@ def test_config_relazioni_parlamentari_support_e_pk():
 def test_mart_fasi_ddl_filtra_rumore_e_unique(tmp_path):
     clean = tmp_path / "senato_ddl.parquet"
     con = duckdb.connect()
-    con.execute("CREATE MACRO normalize_string(x) AS NULLIF(TRIM(x), '')")
     _copy(
         con,
         clean,
@@ -82,16 +86,28 @@ def test_mart_fasi_ddl_filtra_rumore_e_unique(tmp_path):
             (19, 'ordinaria', 103),
             (19, 'C', 104),
             (19, '2007-11-14', 105),
-            (18, 'S.100', 106)
+            (18, 'S.100', 106),
+            (19, 'S.926-bis', 107),
+            (19, 'C.1603-bis', 108),
+            (19, 'S.1689/I', 109),
+            (19, 'C.4127-BIS/I', 110),
+            (19, 'S.1184-bis-B', 111)
         ) t(legislatura, fase, id_ddl)""",
         [],
     )
     out = con.execute(_render(FASI_SQL, {"senato_ddl": clean})).fetchdf()
     assert list(out.columns) == ["legislatura", "fase", "id_ddl", "atto_id"]
-    assert len(out) == 4  # S.100/19 dedup + S.1545-BIS + C.70 + S.100/18
+    assert len(out) == 9  # 4 canoniche + 5 forme reali con suffisso minuscolo o '/'
     assert not out.duplicated(["legislatura", "fase", "id_ddl"]).any()
-    assert set(out["fase"]) == {"S.100", "S.1545-BIS", "C.70"}
-    assert set(out["atto_id"]) == {"senato:100", "senato:101", "senato:102", "senato:106"}
+    assert all(f == f.upper() for f in out["fase"])
+    assert set(out["fase"]) == {
+        "S.100", "S.1545-BIS", "C.70", "S.926-BIS", "C.1603-BIS",
+        "S.1689/I", "C.4127-BIS/I", "S.1184-BIS-B",
+    }
+    assert set(out["atto_id"]) == {
+        "senato:100", "senato:101", "senato:102", "senato:106",
+        "senato:107", "senato:108", "senato:109", "senato:110", "senato:111",
+    }
 
 
 def test_mart_relazioni_parlamentari_chiavi_e_regole(tmp_path):

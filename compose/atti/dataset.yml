@@ -104,6 +104,7 @@ mart:
   required_tables:
     - "mart_atti"
     - "mart_dl"
+    - "mart_dl_anno"
     - "mart_fasi_ddl"
     - "mart_leggi_costituzionali"
   validate:
