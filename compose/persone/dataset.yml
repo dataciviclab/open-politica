@@ -38,11 +38,13 @@ support:
     uri: "https://storage.googleapis.com/dataciviclab-clean/open-politica/senato_anagrafica/{year}/senato_anagrafica_{year}_clean.parquet"
     years: [13, 14, 15, 16, 17, 18, 19]
   # Persone viste in aula: copre 110 senatori che l'anagrafica non ha (Leg17-19)
+  # Mart slim (dedup copie Atto, senza text_intervento): non serve il clean da 92 MB.
   - type: external
     name: senato_dibattito
     repo: senato-akn
     slug: senato_dibattito
-    layer: clean
+    layer: mart
+    table: mart_interventi
     years: [2026]
   # Anagrafica Camera: contiene Regno + Repubblica (1-19) — qui si filtra
   # repubblica 13-19 (vedi clean.sql)

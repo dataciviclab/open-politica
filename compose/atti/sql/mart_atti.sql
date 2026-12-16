@@ -26,6 +26,8 @@ SELECT
     data_dl,
     data_dl_fonte,
     n_fasi,
-    source
+    source,
+    proponente,
+    gu_pubblicazione
 FROM clean_input
 ORDER BY atto_id

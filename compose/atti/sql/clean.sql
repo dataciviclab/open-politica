@@ -74,7 +74,9 @@ sen_pick AS (
             CAST(data_legge AS DATE)                                 AS data_legge,
             TRY_CAST(progressivo_iter AS BIGINT)                     AS progressivo_iter,
             NULLIF(normalize_string(urn_normattiva), '')             AS urn_normattiva,
-            count(*) OVER (PARTITION BY id_ddl)                      AS n_fasi
+            count(*) OVER (PARTITION BY id_ddl)                      AS n_fasi,
+            normalize_string(descr_iniziativa)                       AS proponente,
+            NULL::VARCHAR                                            AS gu_pubblicazione
         FROM sen
     )
 ),
@@ -97,7 +99,9 @@ sen_atto AS (
         numero_legge,
         data_legge,
         urn_normattiva,
-        n_fasi
+        n_fasi,
+        proponente,
+        gu_pubblicazione
     FROM sen_pick
     WHERE _rn = 1
 ),
@@ -153,7 +157,8 @@ leg_uniq AS (
         CAST(ddl_numero AS BIGINT)   AS ddl_numero,
         arg_max(CAST(id_legge AS BIGINT), data_promulgazione) AS numero_legge,
         max(CAST(data_promulgazione AS DATE))                 AS data_legge,
-        arg_max(NULLIF(normalize_string(urn_normattiva), ''), data_promulgazione) AS urn_normattiva
+        arg_max(NULLIF(normalize_string(urn_normattiva), ''), data_promulgazione) AS urn_normattiva,
+        arg_max(NULLIF(normalize_string(gu_pubblicazione), ''), data_promulgazione) AS gu_pubblicazione
     FROM leg
     WHERE ddl_numero IS NOT NULL
     GROUP BY 1, 2
@@ -177,7 +182,9 @@ cam_atto AS (
         l.numero_legge                       AS numero_legge,
         l.data_legge                         AS data_legge,
         l.urn_normattiva                     AS urn_normattiva,
-        1                                    AS n_fasi
+        1                                    AS n_fasi,
+        normalize_string(c.primo_firmatario) AS proponente,
+        l.gu_pubblicazione                   AS gu_pubblicazione
     FROM cam c
     LEFT JOIN leg_uniq l
       ON l.legislatura = CAST(c.legislatura AS INTEGER)
@@ -226,7 +233,9 @@ atti AS (
              THEN CASE WHEN d.data_dl IS NOT NULL THEN 'titolo' ELSE 'presentazione' END
              END                             AS data_dl_fonte,
         s.n_fasi,
-        'senato_ddl'                         AS source
+        'senato_ddl'                         AS source,
+        s.proponente,
+        s.gu_pubblicazione
     FROM sen_atto s
     LEFT JOIN sen_dl d USING (atto_id)
 
@@ -259,7 +268,9 @@ atti AS (
         CAST(NULL AS DATE)    AS data_dl,
         CAST(NULL AS VARCHAR) AS data_dl_fonte,
         c.n_fasi,
-        'camera_ddl'                         AS source
+        'camera_ddl'                         AS source,
+        c.proponente,
+        c.gu_pubblicazione
     FROM cam_atto c
 )
 
@@ -286,6 +297,8 @@ SELECT
     data_dl,
     data_dl_fonte,
     n_fasi,
-    source
+    source,
+    proponente,
+    gu_pubblicazione
 FROM atti
 ORDER BY atto_id

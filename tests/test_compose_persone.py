@@ -50,8 +50,10 @@ def test_persone_support():
     assert {"senato_anagrafica", "senato_dibattito", "camera_deputati",
             "camera_firmatari", "ponte_persona"} <= set(support)
     # il dibattito è cross-repo (senato-akn) e serve per i 110 senatori
-    # che l'anagrafica non ha
+    # che l'anagrafica non ha: contratto mart slim, non il clean da 92 MB
     assert support["senato_dibattito"]["repo"] == "senato-akn"
+    assert support["senato_dibattito"]["layer"] == "mart"
+    assert support["senato_dibattito"]["table"] == "mart_interventi"
 
 
 def test_persone_pk():
