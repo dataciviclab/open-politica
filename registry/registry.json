@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repo": "open-politica",
   "source_repo": "dataciviclab/open-politica",
-  "updated_at": "2026-12-06",
+  "updated_at": "2026-12-16",
   "gcs": {
     "clean": "year",
     "prefix": "open-politica/"
@@ -28,7 +28,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 68876
+        "2026": 68891
       },
       "columns": [
         {
@@ -149,15 +149,27 @@
           "name": "source",
           "type": "VARCHAR",
           "role": "dimension"
+        },
+        {
+          "name": "proponente",
+          "type": "VARCHAR",
+          "role": "dimension"
+        },
+        {
+          "name": "gu_pubblicazione",
+          "type": "VARCHAR",
+          "role": "dimension"
         }
       ],
       "mart_refs": [
         "atti__mart_atti",
         "atti__mart_dl",
-        "atti__mart_dl_anno"
+        "atti__mart_dl_anno",
+        "atti__mart_fasi_ddl",
+        "atti__mart_leggi_costituzionali"
       ],
       "last_run": {
-        "at": "2026-12-03T13:07:31.046812+00:00",
+        "at": "2026-12-16T22:57:07.739577+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -1642,7 +1654,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 6762
+        "2026": 6763
       },
       "columns": [
         {
@@ -1733,7 +1745,7 @@
         "persone__mart_profilo"
       ],
       "last_run": {
-        "at": "2026-12-03T13:08:29.215951+00:00",
+        "at": "2026-12-16T22:57:19.066359+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -1830,6 +1842,77 @@
       ],
       "last_run": {
         "at": "2026-12-03T13:09:30.374258+00:00",
+        "year": 2026,
+        "status": "SUCCESS"
+      }
+    },
+    {
+      "slug": "relazioni_parlamentari",
+      "name": "Relazioni Parlamentari",
+      "description": "Relazioni parlamentari canoniche per il grafo: firmatario/relatore Camera e Senato, vota Senato; più i nodi votazione (mart_votazioni_senato). Chiavi già namespaced (`senatore:*`, `deputato:*`, `senato:*`, `camera:{leg}:{id}`, `votazione:*`) e una riga per terna.\n",
+      "source_id": "dataciviclab_composite",
+      "tags": [
+        "politica",
+        "parlamento",
+        "relazioni",
+        "firmatari",
+        "relatori",
+        "voti",
+        "compose"
+      ],
+      "category": "politica",
+      "period": {
+        "start": 1996,
+        "end": 2026
+      },
+      "columns": [
+        {
+          "name": "relation",
+          "type": "VARCHAR",
+          "role": "dimension"
+        },
+        {
+          "name": "source_id",
+          "type": "VARCHAR",
+          "role": "dimension"
+        },
+        {
+          "name": "target_id",
+          "type": "VARCHAR",
+          "role": "dimension"
+        },
+        {
+          "name": "weight",
+          "type": "INTEGER",
+          "role": "metric"
+        },
+        {
+          "name": "evidence",
+          "type": "VARCHAR",
+          "role": "dimension"
+        },
+        {
+          "name": "source_year",
+          "type": "INTEGER",
+          "role": "metric"
+        },
+        {
+          "name": "target_year",
+          "type": "INTEGER",
+          "role": "metric"
+        },
+        {
+          "name": "legislatura",
+          "type": "INTEGER",
+          "role": "metric"
+        }
+      ],
+      "mart_refs": [
+        "relazioni_parlamentari__mart_relazioni_parlamentari",
+        "relazioni_parlamentari__mart_votazioni_senato"
+      ],
+      "last_run": {
+        "at": "2026-12-16T22:57:47.377211+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -2001,7 +2084,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 7783
+        "2026": 7797
       },
       "columns": [
         {
@@ -2103,7 +2186,7 @@
         "senato_corpus_parlamento__mart_intensita_emendativa"
       ],
       "last_run": {
-        "at": "2026-12-03T13:09:53.681752+00:00",
+        "at": "2026-12-16T22:57:55.062041+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -3174,6 +3257,28 @@
       ]
     },
     {
+      "slug": "atti__mart_fasi_ddl",
+      "dataset": "atti",
+      "table": "mart_fasi_ddl",
+      "layout": "year",
+      "year": 2026,
+      "primary_key": [
+        "legislatura",
+        "fase",
+        "id_ddl"
+      ]
+    },
+    {
+      "slug": "atti__mart_leggi_costituzionali",
+      "dataset": "atti",
+      "table": "mart_leggi_costituzionali",
+      "layout": "year",
+      "year": 2026,
+      "primary_key": [
+        "legge_camera"
+      ]
+    },
+    {
       "slug": "camera_atti_dibattito__mart_dibattiti_per_atto",
       "dataset": "camera_atti_dibattito",
       "table": "mart_dibattiti_per_atto",
@@ -3537,6 +3642,28 @@
       "year": 2026
     },
     {
+      "slug": "relazioni_parlamentari__mart_relazioni_parlamentari",
+      "dataset": "relazioni_parlamentari",
+      "table": "mart_relazioni_parlamentari",
+      "layout": "year",
+      "year": 2026,
+      "primary_key": [
+        "relation",
+        "source_id",
+        "target_id"
+      ]
+    },
+    {
+      "slug": "relazioni_parlamentari__mart_votazioni_senato",
+      "dataset": "relazioni_parlamentari",
+      "table": "mart_votazioni_senato",
+      "layout": "year",
+      "year": 2026,
+      "primary_key": [
+        "votazione_id"
+      ]
+    },
+    {
       "slug": "senato_anagrafica__mart_luogo_nascita",
       "dataset": "senato_anagrafica",
       "table": "mart_luogo_nascita",
@@ -3774,6 +3901,413 @@
       ]
     }
   ],
-  "checks": [],
+  "checks": [
+    {
+      "id": "camera_atti_dibattito",
+      "status": "warn",
+      "detail": "clean.required_columns o clean.validate.not_null assenti",
+      "action": "dichiarare le colonne attese e i vincoli not_null",
+      "rule": "missing_clean_validation"
+    },
+    {
+      "id": "camera_firmatari",
+      "status": "warn",
+      "detail": "clean.required_columns o clean.validate.not_null assenti",
+      "action": "dichiarare le colonne attese e i vincoli not_null",
+      "rule": "missing_clean_validation"
+    },
+    {
+      "id": "osservatorio_parlamento",
+      "status": "warn",
+      "detail": "clean.required_columns o clean.validate.not_null assenti",
+      "action": "dichiarare le colonne attese e i vincoli not_null",
+      "rule": "missing_clean_validation"
+    },
+    {
+      "id": "senato_relatori",
+      "status": "warn",
+      "detail": "clean.required_columns o clean.validate.not_null assenti",
+      "action": "dichiarare le colonne attese e i vincoli not_null",
+      "rule": "missing_clean_validation"
+    },
+    {
+      "id": "senato_votazioni_oggetto",
+      "status": "warn",
+      "detail": "clean.required_columns o clean.validate.not_null assenti",
+      "action": "dichiarare le colonne attese e i vincoli not_null",
+      "rule": "missing_clean_validation"
+    },
+    {
+      "id": "camera_atti_dibattito",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "camera_commissioni",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "camera_ddl",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "camera_deputati_legislature",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "camera_firmatari",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "camera_gruppi",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "camera_incarichi",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "camera_interventi",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "camera_iter",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "camera_leggi",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "camera_relatori",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "camera_sindisp",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "camera_sindisp_destinatari",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "camera_sindisp_firmatari",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "camera_votazioni_sparql",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "camera_voti",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "membri_governo",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "osservatorio_parlamento",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "ponte_persona",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "ponti_parlamento",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "senato_anagrafica",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "senato_commissioni",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "senato_corpus_parlamento",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "senato_ddl",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "senato_emendamenti_lod",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "senato_firmatari",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "senato_gruppi",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "senato_interventi",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "senato_relatori",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "senato_sindisp",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "senato_votazioni",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "senato_votazioni_oggetto",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "voti_ddl_dettaglio",
+      "status": "warn",
+      "detail": "dataset.description assente",
+      "action": "aggiungere una descrizione di perimetro e unità di analisi",
+      "rule": "missing_description"
+    },
+    {
+      "id": "camera_commissioni",
+      "status": "warn",
+      "detail": "mart senza required_columns/primary_key: mart_sintesi",
+      "action": "completare mart.validate.table_rules per ogni tabella pubblica",
+      "rule": "missing_mart_validation"
+    },
+    {
+      "id": "camera_ddl",
+      "status": "warn",
+      "detail": "mart senza required_columns/primary_key: mart_stato, mart_firmatari",
+      "action": "completare mart.validate.table_rules per ogni tabella pubblica",
+      "rule": "missing_mart_validation"
+    },
+    {
+      "id": "camera_firmatari",
+      "status": "warn",
+      "detail": "mart senza required_columns/primary_key: mart_firmatari_per_deputato",
+      "action": "completare mart.validate.table_rules per ogni tabella pubblica",
+      "rule": "missing_mart_validation"
+    },
+    {
+      "id": "camera_leggi",
+      "status": "warn",
+      "detail": "mart senza required_columns/primary_key: mart_normattiva, mart_costituzionali",
+      "action": "completare mart.validate.table_rules per ogni tabella pubblica",
+      "rule": "missing_mart_validation"
+    },
+    {
+      "id": "camera_sindisp",
+      "status": "warn",
+      "detail": "mart senza required_columns/primary_key: mart_anni",
+      "action": "completare mart.validate.table_rules per ogni tabella pubblica",
+      "rule": "missing_mart_validation"
+    },
+    {
+      "id": "camera_sindisp_destinatari",
+      "status": "warn",
+      "detail": "mart senza required_columns/primary_key: mart_per_ministro",
+      "action": "completare mart.validate.table_rules per ogni tabella pubblica",
+      "rule": "missing_mart_validation"
+    },
+    {
+      "id": "camera_sindisp_firmatari",
+      "status": "warn",
+      "detail": "mart senza required_columns/primary_key: mart_per_deputato",
+      "action": "completare mart.validate.table_rules per ogni tabella pubblica",
+      "rule": "missing_mart_validation"
+    },
+    {
+      "id": "osservatorio_parlamento",
+      "status": "warn",
+      "detail": "mart senza required_columns/primary_key: mart_kpi",
+      "action": "completare mart.validate.table_rules per ogni tabella pubblica",
+      "rule": "missing_mart_validation"
+    },
+    {
+      "id": "ponti_parlamento",
+      "status": "warn",
+      "detail": "mart senza required_columns/primary_key: mart_ponti_sintesi",
+      "action": "completare mart.validate.table_rules per ogni tabella pubblica",
+      "rule": "missing_mart_validation"
+    },
+    {
+      "id": "senato_commissioni",
+      "status": "warn",
+      "detail": "mart senza required_columns/primary_key: mart_sintesi",
+      "action": "completare mart.validate.table_rules per ogni tabella pubblica",
+      "rule": "missing_mart_validation"
+    },
+    {
+      "id": "senato_corpus_parlamento",
+      "status": "warn",
+      "detail": "mart senza required_columns/primary_key: mart_decreti_peso, mart_intensita_emendativa",
+      "action": "completare mart.validate.table_rules per ogni tabella pubblica",
+      "rule": "missing_mart_validation"
+    },
+    {
+      "id": "senato_emendamenti_lod",
+      "status": "warn",
+      "detail": "mart senza required_columns/primary_key: mart_per_atto",
+      "action": "completare mart.validate.table_rules per ogni tabella pubblica",
+      "rule": "missing_mart_validation"
+    },
+    {
+      "id": "senato_gruppi",
+      "status": "warn",
+      "detail": "mart senza required_columns/primary_key: mart_gruppi_attuali, mart_carica_gruppo",
+      "action": "completare mart.validate.table_rules per ogni tabella pubblica",
+      "rule": "missing_mart_validation"
+    },
+    {
+      "id": "senato_relatori",
+      "status": "warn",
+      "detail": "mart senza required_columns/primary_key: mart_relatori_per_senatore",
+      "action": "completare mart.validate.table_rules per ogni tabella pubblica",
+      "rule": "missing_mart_validation"
+    },
+    {
+      "id": "senato_sindisp",
+      "status": "warn",
+      "detail": "notes.md assente",
+      "action": "documentare fonte, grano, qualità e quirk del dataset",
+      "rule": "missing_notes"
+    },
+    {
+      "id": "camera_deputati_legislature",
+      "status": "warn",
+      "detail": "clean.validate.primary_key assente: nessun controllo duplicati",
+      "action": "dichiarare la chiave naturale o motivare la deroga in notes.md",
+      "rule": "missing_primary_key"
+    },
+    {
+      "id": "membri_governo",
+      "status": "warn",
+      "detail": "clean.validate.primary_key assente: nessun controllo duplicati",
+      "action": "dichiarare la chiave naturale o motivare la deroga in notes.md",
+      "rule": "missing_primary_key"
+    },
+    {
+      "id": "osservatorio_parlamento",
+      "status": "warn",
+      "detail": "clean.validate.primary_key assente: nessun controllo duplicati",
+      "action": "dichiarare la chiave naturale o motivare la deroga in notes.md",
+      "rule": "missing_primary_key"
+    },
+    {
+      "id": "ponti_parlamento",
+      "status": "warn",
+      "detail": "clean.validate.primary_key assente: nessun controllo duplicati",
+      "action": "dichiarare la chiave naturale o motivare la deroga in notes.md",
+      "rule": "missing_primary_key"
+    },
+    {
+      "id": "senato_corpus_parlamento",
+      "status": "warn",
+      "detail": "clean.validate.primary_key assente: nessun controllo duplicati",
+      "action": "dichiarare la chiave naturale o motivare la deroga in notes.md",
+      "rule": "missing_primary_key"
+    }
+  ],
   "codelists": []
 }
